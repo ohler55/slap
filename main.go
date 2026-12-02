@@ -185,7 +185,6 @@ func run() {
 	if interactive || len(evalCode) == 0 {
 		repl.Interactive = true
 	}
-	listProvs := loadEmbed(scope)
 	slip.CurrentPackage = &slip.UserPkg
 	if allAtOnce {
 		var paths slip.List
@@ -197,8 +196,7 @@ func run() {
 				if w != nil {
 					_, _ = fmt.Fprintf(w, ";; Loading contents of %s\n", path)
 				}
-				var c slip.Code
-				c, listProvs = slip.ReadProv(buf, scope, path, listProvs)
+				c := slip.Read(buf, scope, path)
 				code = append(code, c...)
 				paths = append(paths, slip.String(path))
 			} else {
@@ -207,7 +205,6 @@ func run() {
 		}
 		scope.UnsafeLet(slip.Symbol("*load-pathname*"), paths)
 		scope.UnsafeLet(slip.Symbol("*load-truename*"), paths)
-		code.CompileWithProvenance(listProvs)
 		if print == nil {
 			code.Eval(scope, nil)
 		} else {
@@ -230,8 +227,7 @@ func run() {
 				if w != nil {
 					_, _ = fmt.Fprintf(w, ";; Loading contents of %s\n", pathname)
 				}
-				code, listProvs = slip.ReadProv(buf, scope, string(pathname), listProvs)
-				code.CompileWithProvenance(listProvs)
+				code = slip.Read(buf, scope, string(pathname))
 				var loaded slip.Object
 				if print == nil {
 					loaded = code.Eval(scope, nil)

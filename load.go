@@ -54,13 +54,12 @@ func loadEmbed(scope *slip.Scope) (listProvs slip.ProvSet) {
 				path = filepath.Join(slip.WorkingDir, path)
 			}
 			var c slip.Code
-			c, listProvs = slip.ReadProv(buf, scope, path, listProvs)
+			c = slip.Read(buf, scope, path)
 			code = append(code, c...)
 			return nil
 		})
 	scope.UnsafeLet(slip.Symbol("*load-pathname*"), paths)
 	scope.UnsafeLet(slip.Symbol("*load-truename*"), paths)
-	code.CompileWithProvenance(listProvs)
 	code.Eval(scope, nil)
 
 	return
